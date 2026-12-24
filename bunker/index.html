@@ -46,7 +46,31 @@ button:disabled{opacity:.42;cursor:default}
 }
 .square{min-width:48px;padding:0}
 header{height:var(--hero);position:relative;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
-#help{position:absolute;right:0;top:24px;min-height:40px;font-size:14px;background:#111214c9;backdrop-filter:blur(8px);padding:0 15px}
+#help{background:none;border:0;padding:0;min-height:34px;gap:6px;color:#ddd}
+.options{position:absolute;top:24px;right:0;display:flex;gap:9px;z-index:1}
+.options button{min-height:41px;padding:0 14px;font-size:14px;gap:9px;background:#111214de;backdrop-filter:blur(8px)}
+#adult{font-weight:750}
+#adult[aria-checked=true]{border-color:#ffb32c99;color:var(--amber)}
+.switch{display:block;width:31px;height:18px;border-radius:12px;background:#666a6f;padding:3px}
+.switch::before{content:"";display:block;width:12px;height:12px;background:white;border-radius:50%;transition:transform .16s}
+[aria-checked=true] .switch{background:var(--amber)}
+[aria-checked=true] .switch::before{transform:translateX(13px);background:#201708}
+.value small{display:block;color:var(--c);font-size:.77em;font-weight:550;letter-spacing:0;margin-top:3px}
+#archive{width:min(480px,95vw);padding:20px;max-height:88dvh}
+#archive[open]{display:flex;flex-direction:column}
+#archive p{margin:0 0 14px;color:#babcc2;font-size:14px}
+#archive h2{margin-bottom:10px}
+#records{overflow-y:auto;overscroll-behavior:contain;min-height:0}
+#records details{background:#ffffff06;border:1px solid #ffffff24;border-radius:10px;margin-bottom:9px}
+#records summary{padding:13px 10px;cursor:pointer;font-size:14px;font-weight:600;overflow-wrap:anywhere}
+#records summary::marker{color:var(--amber)}
+#records details[open] summary{color:var(--amber)}
+#records dl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;padding:0 12px;margin:2px 0 12px;font-size:13px}
+#records dt{color:#acadbb}
+#records dd{margin:0;overflow-wrap:anywhere}
+#records button{width:calc(100% - 24px);margin:0 12px 12px;min-height:41px;font-size:14px}
+#storage-error{font-size:14px;color:#ffcb78}
+
 #help svg{width:18px;height:18px}
 h1{
   display:flex;align-items:center;gap:.22em;margin:0;font-size:clamp(68px,6.65vw,102px);
@@ -175,8 +199,10 @@ textarea{width:100%;height:235px;resize:vertical;font:inherit;color:var(--ink);b
   h1{font-size:clamp(43px,12vw,62px)}
   .sub{text-shadow:0 1px 5px #000;font-size:clamp(9px,2.4vw,12px);gap:7px;letter-spacing:.17em;margin:7px 0 21px}
   .sub::before,.sub::after{width:22px;height:7px}
-  #help{min-height:40px;width:40px;padding:0;right:0;top:15px;border-radius:50%}
-  #help span{display:none}#help svg{width:21px;height:21px}
+  .options{top:17px;gap:6px}
+  .options button{min-height:39px;font-size:13px;gap:6px;padding:0 9px}
+  #history{width:39px;padding:0}#history span{display:none}
+  .compact .face{min-height:66px}
   .actions{gap:8px;width:100%;max-width:414px}
   .actions button{min-height:44px;border-radius:9px;gap:7px;font-size:14px;padding:0 7px;flex:1}
   .actions .primary{flex:1.22}.actions .square{flex:none;min-width:44px}
@@ -213,6 +239,10 @@ textarea{width:100%;height:235px;resize:vertical;font:inherit;color:var(--ink);b
   .compact .face{font-size:15px}.compact .pin{right:42px}.compact .roll{right:0}
 }
 @media(max-width:345px){
+  h1{font-size:39px}
+  .options{gap:4px;top:12px}
+  .options button{min-height:36px;font-size:12px;padding:0 6px}
+  #history{width:34px}
   .label{font-size:8.5px}.actions button{font-size:12px}
   .actions svg{width:16px}.actions .square svg{width:18px}
   .bar h2{font-size:16px}#hide{font-size:12px;gap:4px}
@@ -236,10 +266,12 @@ textarea{width:100%;height:235px;resize:vertical;font:inherit;color:var(--ink);b
 </svg>
 <main>
   <header>
-    <button id="help" aria-label="Как пользоваться" title="Как пользоваться">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 6 0c0 2-3 2-3 5m0 3h.01"/></svg>
-      <span>Как пользоваться</span>
-    </button>
+    <div class="options">
+      <button id="adult" role="switch" aria-checked="true" aria-label="Варианты 18+ при генерации" title="Варианты 18+ для новых карт">18+<span class="switch"></span></button>
+      <button id="history" aria-label="История наборов" title="История наборов" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v5h5M3 9a9 9 0 1 1 0 6M12 7v5l3 2"/></svg><span>История</span>
+      </button>
+    </div>
     <h1>
       <svg viewBox="0 0 100 100" aria-hidden="true">
         <circle cx="50" cy="50" r="9"/>
@@ -267,11 +299,16 @@ textarea{width:100%;height:235px;resize:vertical;font:inherit;color:var(--ink);b
       </div>
     </div>
   </div>
+  <p id="storage-error" role="alert" hidden>Браузер заблокировал сохранение. Скопируйте нужные карты перед закрытием страницы.</p>
   <section id="grid" aria-labelledby="my-cards"></section>
   <footer>
     <span><svg aria-hidden="true"><use href="#i-unlock"/></svg>Закрепить</span>
     <span><svg aria-hidden="true"><use href="#i-roll"/></svg>Заменить</span>
     <span><svg aria-hidden="true"><use href="#i-hide"/></svg>Нажмите на карту, чтобы скрыть</span>
+    <button id="help" aria-label="Как пользоваться" title="Как пользоваться">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 6 0c0 2-3 2-3 5m0 3h.01"/></svg>
+      <span>Как пользоваться</span>
+    </button>
   </footer>
 </main>
 <template id="card">
@@ -291,7 +328,15 @@ textarea{width:100%;height:235px;resize:vertical;font:inherit;color:var(--ink);b
   <p><svg><use href="#i-lock"/></svg>Закрепите карту замком, чтобы сохранить её при следующей генерации.</p>
   <p><svg><use href="#i-roll"/></svg>Стрелки в углу меняют одну карту. Кнопка рядом с «Копировать» отменяет замену или закрепление.</p>
   <p><svg><use href="#i-hide"/></svg>Нажмите на карту, чтобы скрыть или открыть её. Копируются только открытые карты.</p>
+  <p><svg><use href="#i-list"/></svg>В режиме 18+ при генерации профессии, хобби и багажа есть шанс получить взрослый вариант. Переключатель не меняет уже выданные карты.</p>
+  <p><svg><use href="#i-undo"/></svg>Откройте историю значком часов, выберите прежний набор и нажмите «Восстановить».</p>
   <form method="dialog"><button class="primary">Понятно</button></form>
+</dialog>
+<dialog id="archive" aria-labelledby="archive-title">
+  <h2 id="archive-title">История наборов</h2>
+  <p>Здесь хранятся 30 последних наборов на этом устройстве. Текущие карты тоже сохранятся при восстановлении.</p>
+  <div id="records"></div>
+  <form method="dialog"><button autofocus>Закрыть</button></form>
 </dialog>
 <dialog id="manual" aria-labelledby="copy-title">
   <h2 id="copy-title">Скопируйте текст</h2>
@@ -320,32 +365,106 @@ pools[1] = Array.from({length:58}, (_,i) => i+18).flatMap(age =>
   ['Мужчина','Женщина'].map(sex => sex+', '+age+' '+years[plurals.select(age)])
 );
 
-const storageKey = 'bunker-solo-v2';
+const extras = {
+  0: ['Сексолог','Вебкам-модель','Стриптизёр','Продавец секс-шопа','Актёр фильмов 18+','Режиссёр кино 18+','Танцор бурлеска','Эротический фотограф'],
+  3: ['Шибари','Эротическая проза','Бурлеск','Ролевые игры 18+','Танцы на пилоне','Эротический массаж','Покер на раздевание','Чтение комиксов 18+'],
+  4: ['Резиновый пенис','Вибратор','Меховые наручники','Презервативы','Интимный гель','Эротический журнал','Кубики для игр 18+','Маска и плётка']
+};
+// Cumulative probabilities for the fictional characters, independent of the 18+ switch.
+const orientations = [
+  [85, 'Гетеросексуал', 'Гетеросексуалка'],
+  [92, 'Гей', 'Лесбиянка'],
+  [97, 'Бисексуал', 'Бисексуалка'],
+  [99, 'Пансексуал', 'Пансексуалка'],
+  [100, 'Асексуал', 'Асексуалка']
+];
+const bioSeparator = ' · ';
+function draw(i, previous, adult = true) {
+  const pool = adult && extras[i] && Math.random() < .20 ? extras[i] : pools[i];
+  const last = i === 1 ? previous?.split(bioSeparator)[0] : previous;
+  const options = pool.filter(value => value !== last);
+  const choice = options[Math.floor(Math.random() * options.length)];
+  if (i !== 1) return choice;
+  const chance = Math.random() * 100;
+  const row = orientations.find(([limit]) => chance < limit);
+  return choice + bioSeparator + row[choice.startsWith('Мужчина') ? 1 : 2];
+}
+
+const storageKey = 'bunker-solo-v3';
 const blank = () => labels.map(() => false);
 const historyStack = [];
 let toastTimer;
-function draw(i, previous) {
-  const options = pools[i].filter(value => value !== previous);
-  return options[Math.floor(Math.random() * options.length)];
-}
 function read(key) {
   try { return JSON.parse(localStorage.getItem(key)); } catch { return null; }
 }
+function snapshot(input) {
+  if (!Array.isArray(input?.cards) || input.cards.length !== labels.length ||
+      !input.cards.every(value => typeof value === 'string' && value.length && value.length < 80)) return null;
+  return {
+    cards:input.cards.slice(),
+    hidden:labels.map((_,i) => input.hidden?.[i] === true),
+    pinned:labels.map((_,i) => input.pinned?.[i] === true)
+  };
+}
 function loadDeck() {
   const saved = read(storageKey);
-  const old = saved ? null : read('bunker-cards-v1');
-  const deck = saved || old?.players?.[old.current];
-  const valid = Array.isArray(deck?.cards) && deck.cards.length === labels.length &&
-    deck.cards.every(value => typeof value === 'string' && value.length > 0 && value.length < 60);
-  if (!valid) return {cards:labels.map((_,i) => draw(i)), hidden:blank(), pinned:blank(), compact:false};
+  const old = read('bunker-cards-v1');
+  const previous = read('bunker-solo-v2') || old?.players?.[old.current];
+  const current = snapshot(saved);
+  // Keep the original deck separate from the rolling history. Leave legacy keys intact.
   return {
-    cards:deck.cards,
-    hidden:labels.map((_,i) => deck.hidden?.[i] === true),
-    pinned:labels.map((_,i) => deck.pinned?.[i] === true),
-    compact:deck.compact === true
+    ...(current || snapshot(previous) || {cards:labels.map((_,i) => draw(i)),hidden:blank(),pinned:blank()}),
+    compact:(current ? saved : previous)?.compact === true,
+    adult:saved?.adult !== false,
+    original:snapshot(saved?.original) || snapshot(previous),
+    records:Array.isArray(saved?.records) ? saved.records.filter(r => snapshot(r) && Number.isFinite(r.time) && Math.abs(r.time)<8e15).slice(0,30) : []
   };
 }
 const deck = loadDeck();
+
+function archiveCurrent() {
+  const entry = snapshot(deck);
+  entry.time = Date.now();
+  deck.records.unshift(entry);
+  deck.records.length = Math.min(deck.records.length,30);
+}
+function showArchive() {
+  const list = $('records');
+  list.replaceChildren();
+  function addRecord(item, title) {
+    const details = document.createElement('details');
+    const summary = document.createElement('summary');
+    const dl = document.createElement('dl');
+    const restore = document.createElement('button');
+    const visible = i => !item.hidden[i] && !deck.hidden[i];
+    summary.textContent = title + (visible(0) ? ' · '+item.cards[0] : '');
+    labels.forEach((label,i) => {
+      const dt = document.createElement('dt');
+      const dd = document.createElement('dd');
+      dt.textContent = label;
+      dd.textContent = visible(i) ? item.cards[i] : 'Скрыто';
+      dl.append(dt,dd);
+    });
+    restore.className = 'primary';
+    restore.textContent = 'Восстановить';
+    restore.onclick = () => {
+      remember(true);
+      archiveCurrent();
+      Object.assign(deck,snapshot(item));
+      $('archive').close();
+      render();
+      notice('Набор восстановлен');
+    };
+    details.append(summary,dl,restore);
+    list.append(details);
+  }
+  if (deck.original) addRecord(deck.original,'До обновления');
+  const stamp = new Intl.DateTimeFormat('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  deck.records.forEach(item => addRecord(item,stamp.format(item.time)));
+  if (!list.childElementCount) list.textContent = 'Здесь появится первый набор, когда вы замените карту или сгенерируете новые.';
+  $('archive').showModal();
+  list.scrollTop = 0;
+}
 
 function notice(text) {
   clearTimeout(toastTimer);
@@ -394,7 +513,12 @@ function render() {
     face.title = hidden ? 'Открыть карту' : 'Скрыть карту';
     face.setAttribute('aria-label', labels[i]+', '+(hidden ? 'скрыто' : deck.cards[i])+'. '+face.title);
     if (hidden) value.innerHTML = '<svg aria-hidden="true"><use href="#i-hide"/></svg>Скрыто';
-    else value.textContent = deck.cards[i];
+    else if (i === 1 && deck.cards[i].includes(bioSeparator)) {
+      const [person,orientation] = deck.cards[i].split(bioSeparator);
+      const detail = document.createElement('small');
+      detail.textContent = orientation;
+      value.replaceChildren(person+' ',detail);
+    } else value.textContent = deck.cards[i];
     icon(pin, locked ? 'lock' : 'unlock');
     pin.setAttribute('aria-pressed', locked);
     describe(pin, (locked ? 'Открепить' : 'Закрепить')+' карту — '+labels[i]);
@@ -413,17 +537,24 @@ function render() {
   $('grid').classList.toggle('compact', deck.compact);
   $('list').setAttribute('aria-pressed', deck.compact);
   $('tiles').setAttribute('aria-pressed', !deck.compact);
-  try { localStorage.setItem(storageKey, JSON.stringify(deck)); } catch {}
+  $('adult').setAttribute('aria-checked', deck.adult);
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(deck));
+    $('storage-error').hidden = true;
+  } catch { $('storage-error').hidden = false; }
 }
-function remember() {
-  historyStack.push({cards:deck.cards.slice(), pinned:deck.pinned.slice()});
+function remember(includeVisibility = false) {
+  const state = snapshot(deck);
+  if (!includeVisibility) delete state.hidden;
+  historyStack.push(state);
   if (historyStack.length > 20) historyStack.shift();
 }
 function regenerate(indices) {
   const changes = indices.filter(i => !deck.pinned[i]);
   if (!changes.length) return;
   remember();
-  for (const i of changes) deck.cards[i] = draw(i, deck.cards[i]);
+  archiveCurrent();
+  for (const i of changes) deck.cards[i] = draw(i, deck.cards[i], deck.adult);
   render();
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     changes.forEach((i,j) => nodes[i].face.animate([
@@ -443,7 +574,9 @@ $('generate').onclick = () => {
 };
 $('undo').onclick = () => {
   if (!historyStack.length) return;
-  Object.assign(deck, historyStack.pop());
+  const state = historyStack.pop();
+  if (state.cards.some((c,i) => c !== deck.cards[i])) archiveCurrent();
+  Object.assign(deck, state);
   render();
   notice('Изменение отменено');
 };
@@ -453,6 +586,12 @@ $('hide').onclick = () => {
 };
 $('list').onclick = () => { deck.compact = true; render(); };
 $('tiles').onclick = () => { deck.compact = false; render(); };
+$('history').onclick = showArchive;
+$('adult').onclick = () => {
+  deck.adult = !deck.adult;
+  render();
+  notice(deck.adult ? 'Для новых карт включены варианты 18+' : 'Новые карты будут без вариантов 18+');
+};
 $('help').onclick = () => $('guide').showModal();
 $('copy').onclick = async () => {
   const lines = labels.flatMap((label,i) => deck.hidden[i] ? [] : [label+' — '+deck.cards[i]]);
